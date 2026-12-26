@@ -40,15 +40,30 @@ cat > "$STAGE_DIR/.ssm.d/control.json" <<EOF
 }
 EOF
 
-cat > "$STAGE_DIR/etc/profile.d/${PKG_NAME}.sh" <<'EOF'
-if [ -n "${SSM_PACKAGE_ROOT:-}" ] && [ -d "${SSM_PACKAGE_ROOT}/bin" ]; then
-    case ":${PATH}:" in
-        *":${SSM_PACKAGE_ROOT}/bin:"*) ;;
-        *) export PATH="${SSM_PACKAGE_ROOT}/bin:${PATH}" ;;
-    esac
+cat > "$STAGE_DIR/etc/profile.d/${PKG_DIR}.sh" <<'EOF'
+#!/bin/sh
+if [ -z "${SSM_PKG_DIR:-}" ]; then
+  if [ -n "${BASH_VERSION:-}" ]; then
+    _lume_src="${BASH_SOURCE[0]}"
+  elif [ -n "${ZSH_VERSION:-}" ]; then
+    _lume_src="${(%):-%x}"
+  else
+    _lume_src="$0"
+  fi
+  _lume_dir="$(cd "$(dirname "${_lume_src}")/../.." && pwd)"
+  unset _lume_src
+else
+  _lume_dir="${SSM_PKG_DIR}"
 fi
+if [ -d "${_lume_dir}/bin" ]; then
+  case ":${PATH}:" in
+    *":${_lume_dir}/bin:"*) ;;
+    *) export PATH="${_lume_dir}/bin:${PATH}" ;;
+  esac
+fi
+unset _lume_dir
 EOF
-chmod 0644 "$STAGE_DIR/etc/profile.d/${PKG_NAME}.sh"
+chmod 0644 "$STAGE_DIR/etc/profile.d/${PKG_DIR}.sh"
 
 TARBALL="$DIST_DIR/${PKG_DIR}.ssm"
 tar -czf "$TARBALL" -C "$DIST_DIR" "$PKG_DIR"

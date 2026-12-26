@@ -89,6 +89,5 @@ deploy:release:
         DOM=${CI_APPS_DOMAIN}
         if [ ! -d \"\$DOM/etc/ssm.d\" ]; then ssm created -d \"\$DOM\"; fi
         ssm install -d \"\$DOM\" -f \"${ABS_TARBALL}\"
-        ssm publish -d \"\$DOM\" -p \"${PKG_NAME}\" -pp all
         ln -sfn \"${PKG_NAME}\" \"\$DOM/latest\"
       '"
